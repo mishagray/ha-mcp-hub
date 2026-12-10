@@ -20,6 +20,7 @@ options:
   password: ""
   trusted_proxies: 172.30.32.0/23
   two_factor: false
+  totp_secret: ""
   env:
     - name: IMAP_ICLOUD_PASSWORD
       value: ""

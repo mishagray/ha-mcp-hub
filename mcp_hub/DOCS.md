@@ -43,8 +43,9 @@ imap-mcp only.
 ### Mail access
 
 Both mailboxes start read-only, with imap-mcp's `essential` tool set and
-`delete_messages` blocked. To allow changes (moving and flagging messages, drafts),
-set `"IMAP_READ_ONLY": "false"` in that server's `env` in `mcp.json`. imap-mcp never
+`delete_messages` blocked. To allow moving and flagging messages, set
+`"IMAP_READ_ONLY": "false"` in that server's `env` in `mcp.json`. Saving drafts also
+needs `save_draft` added to `IMAP_ALLOW_TOOLS`. imap-mcp never
 sends mail.
 
 ## Reaching it from the internet

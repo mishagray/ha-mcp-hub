@@ -27,6 +27,10 @@ class PackageTest(unittest.TestCase):
         self.assertIn("addon_config:rw", c["map"])
         self.assertEqual(c["ports"], {"80/tcp": None})
 
+    def test_totp_secret_visible_in_ui(self):
+        # Optional options without a default are hidden in the HA UI.
+        self.assertEqual(self.config["options"].get("totp_secret"), "")
+
     def test_every_option_has_schema(self):
         self.assertLessEqual(set(self.config["options"]), set(self.config["schema"]))
 
