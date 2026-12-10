@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Unit and packaging tests
+        run: |
+          node --test
+          python3 test/package.test.py
+      - name: Lockfile installs cleanly (no install scripts)
+        working-directory: mcp_hub/servers
+        run: |
+          npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+          test -x node_modules/.bin/imap-mcp
+          test -x node_modules/.bin/smtp-mcp

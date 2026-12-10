@@ -4,8 +4,10 @@ Runs [mcp-hub](https://mcp-hub.ni-c.de) inside Home Assistant OS. mcp-hub serves
 stdio MCP servers over HTTPS with OAuth sign-in, so clients that can't start local
 processes (Claude on the web and phone, ChatGPT connectors) can use them.
 
-The image includes [imap-mcp](https://imap-mcp.ni-c.de) 0.9.0, and the starter
-config defines two mailboxes: `imap-icloud` and `imap-gmail`.
+The image includes [imap-mcp](https://imap-mcp.ni-c.de) (read mail) and
+[smtp-mcp](https://smtp-mcp.ni-c.de) (send mail, off unless you enable it). Exact
+versions are in [`servers/package.json`](https://github.com/mishagray/ha-mcp-hub/blob/main/mcp_hub/servers/package.json).
+The starter config defines two mailboxes: `imap-icloud` and `imap-gmail`.
 
 ## Requirements
 
@@ -37,8 +39,9 @@ config defines two mailboxes: `imap-icloud` and `imap-gmail`.
 whole config** if any `${NAME}` has no `env` entry. The App's log prints a warning
 for each missing one at startup.
 
-To add another server, its package has to be in the image. This version ships
-imap-mcp only.
+To add another server, its package has to be in the image: add it to
+`mcp_hub/servers/package.json` in the repository (exact version) and regenerate the
+lockfile. Servers are never downloaded at runtime (no `npx`).
 
 ### Mail access
 
@@ -97,3 +100,11 @@ Use OAuth sign-in instead.
 | `trusted_proxies` | `172.30.32.0/23` | IPs/CIDRs allowed to set `X-Forwarded-*`. The default covers other Apps. |
 | `two_factor` / `totp_secret` | off | Require a TOTP code at sign-in |
 | `env` | two IMAP entries | Secrets available to `mcp.json` as `${NAME}` |
+
+## Updates
+
+Everything in the image is pinned: the mcp-hub base image by digest, and every MCP
+server package (including its dependencies) in `servers/package-lock.json`.
+Dependabot opens a pull request when a new version is released, and a workflow adds
+an App version bump to it. Once that is merged, Home Assistant offers the update.
+Updating rebuilds the image on your device and keeps `mcp.json` and the hub's data.
