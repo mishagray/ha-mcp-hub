@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "imap-icloud": {
+      "command": "imap-mcp",
+      "args": [],
+      "env": {
+        "IMAP_HOST": "imap.mail.me.com",
+        "IMAP_PORT": "993",
+        "IMAP_USER": "you@icloud.com",
+        "IMAP_PASSWORD": "${IMAP_ICLOUD_PASSWORD}",
+        "IMAP_ALLOW_TOOLS": "essential"
+      },
+      "denyTools": ["delete_messages"]
+    },
+    "imap-gmail": {
+      "command": "imap-mcp",
+      "args": [],
+      "env": {
+        "IMAP_HOST": "imap.gmail.com",
+        "IMAP_PORT": "993",
+        "IMAP_USER": "you@gmail.com",
+        "IMAP_PASSWORD": "${IMAP_GMAIL_PASSWORD}",
+        "IMAP_ALLOW_TOOLS": "essential"
+      },
+      "denyTools": ["delete_messages"]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+name: MCP Hub
+version: "0.13.4-1"
+slug: mcp_hub
+description: mcp-hub with imap-mcp — expose stdio MCP servers over HTTPS with OAuth
+url: https://github.com/mishagray/ha-mcp-hub
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+map:
+  - addon_config:rw
+ports:
+  80/tcp: null
+ports_description:
+  80/tcp: mcp-hub HTTP (leave unset when routing through Cloudflared/NPM)
+options:
+  external_url: ""
+  password: ""
+  trusted_proxies: 172.30.32.0/23
+  two_factor: false
+  env:
+    - name: IMAP_ICLOUD_PASSWORD
+      value: ""
+    - name: IMAP_GMAIL_PASSWORD
+      value: ""
+schema:
+  external_url: url
+  password: password
+  trusted_proxies: str
+  two_factor: bool
+  totp_secret: password?
+  env:
+    - name: match(^[A-Z_][A-Z0-9_]*$)
+      value: password?

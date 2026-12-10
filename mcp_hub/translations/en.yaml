@@ -1,0 +1,21 @@
+configuration:
+  external_url:
+    name: External URL
+    description: Public base URL of the hub, exactly as clients see it, with no path (e.g. https://mcp.example.com). Must be its own (sub)domain.
+  password:
+    name: Hub password
+    description: Password for signing in to the hub (OAuth login). Stored by Home Assistant; hashed with bcrypt before mcp-hub sees it.
+  trusted_proxies:
+    name: Trusted proxies
+    description: Comma-separated IPs/CIDRs allowed to set X-Forwarded-* headers. The default covers other Apps (Cloudflared, Nginx Proxy Manager).
+  two_factor:
+    name: Two-factor login
+    description: Require a TOTP code at sign-in. Needs a TOTP secret.
+  totp_secret:
+    name: TOTP secret
+    description: Base32 secret (160 bits or more) for two-factor login.
+  env:
+    name: Secrets for mcp.json
+    description: Environment variables available to mcp.json as ${NAME}. Put passwords and tokens here, not in mcp.json.
+network:
+  80/tcp: mcp-hub HTTP port. Leave empty when a proxy App reaches it internally.

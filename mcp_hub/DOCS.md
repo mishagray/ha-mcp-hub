@@ -1,0 +1,98 @@
+# MCP Hub
+
+Runs [mcp-hub](https://mcp-hub.ni-c.de) inside Home Assistant OS. mcp-hub serves
+stdio MCP servers over HTTPS with OAuth sign-in, so clients that can't start local
+processes (Claude on the web and phone, ChatGPT connectors) can use them.
+
+The image includes [imap-mcp](https://imap-mcp.ni-c.de) 0.9.0, and the starter
+config defines two mailboxes: `imap-icloud` and `imap-gmail`.
+
+## Requirements
+
+- Its **own** hostname, e.g. `mcp.example.com`. mcp-hub can't run under a sub-path
+  of another site, because its OAuth endpoints live at the root of the domain.
+- A way to reach the App from the internet over HTTPS. The Cloudflared App and the
+  Nginx Proxy Manager App both work.
+
+## Setup
+
+1. **App passwords.** imap-mcp signs in with a password, not OAuth.
+   - Gmail: turn on 2-Step Verification, then create an app password at
+     <https://myaccount.google.com/apppasswords>.
+   - iCloud: <https://account.apple.com> → Sign-In and Security →
+     App-Specific Passwords.
+2. **App options** (Configuration tab):
+   - `external_url`: e.g. `https://mcp.example.com`.
+   - `password`: the password you'll sign in to the hub with.
+   - `env`: fill `IMAP_ICLOUD_PASSWORD` and `IMAP_GMAIL_PASSWORD` with the app
+     passwords.
+3. **Start the App once.** It creates `mcp.json` in this App's folder under
+   `/addon_configs/` (reachable with the Samba, SSH or File editor Apps).
+4. **Edit `mcp.json`:** set `IMAP_USER` for each mailbox to your address. Remove a
+   server you don't use. Restart the App.
+
+### `${NAME}` references
+
+`mcp.json` reads secrets from the `env` option as `${NAME}`. mcp-hub **rejects the
+whole config** if any `${NAME}` has no `env` entry. The App's log prints a warning
+for each missing one at startup.
+
+To add another server, its package has to be in the image. This version ships
+imap-mcp only.
+
+### Mail access
+
+Both mailboxes start read-only, with imap-mcp's `essential` tool set and
+`delete_messages` blocked. To allow changes (moving and flagging messages, drafts),
+set `"IMAP_READ_ONLY": "false"` in that server's `env` in `mcp.json`. imap-mcp never
+sends mail.
+
+## Reaching it from the internet
+
+### Cloudflared App (Cloudflare Tunnel)
+
+Add an entry under **Additional Hosts** in the Cloudflared App's options:
+
+```yaml
+- hostname: mcp.example.com
+  service: http://<this-app-hostname>:80
+```
+
+`<this-app-hostname>` is shown on this App's Info page, as the hostname, e.g.
+`abcd1234-mcp-hub`. Restart Cloudflared, which creates the DNS record.
+
+Cloudflare's proxy ends any request whose response takes longer than **100
+seconds**. Most mail calls finish far sooner.
+
+### Nginx Proxy Manager
+
+Forward to `<this-app-hostname>` port `80`. In the Advanced tab, add:
+
+```
+proxy_buffering off;
+proxy_cache off;
+proxy_read_timeout 330s;
+proxy_send_timeout 330s;
+client_max_body_size 1m;
+```
+
+## Connecting clients
+
+- Every server through one endpoint: `https://mcp.example.com/hub`
+- One server: `https://mcp.example.com/imap-gmail/mcp`
+
+In Claude, add a custom connector with one of these URLs and sign in with the hub
+password.
+
+Long-lived API tokens (`admin.js tokens create`) aren't exposed in this version.
+Use OAuth sign-in instead.
+
+## Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `external_url` | — | Public base URL, with no path |
+| `password` | — | Hub sign-in password, hashed with bcrypt at startup |
+| `trusted_proxies` | `172.30.32.0/23` | IPs/CIDRs allowed to set `X-Forwarded-*`. The default covers other Apps. |
+| `two_factor` / `totp_secret` | off | Require a TOTP code at sign-in |
+| `env` | two IMAP entries | Secrets available to `mcp.json` as `${NAME}` |
