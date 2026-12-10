@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # MCP servers baked into the image (servers/package-lock.json).
+  - package-ecosystem: npm
+    directory: /mcp_hub/servers
+    schedule:
+      interval: daily
+  # mcp-hub base image (tag + digest in the Dockerfile).
+  - package-ecosystem: docker
+    directory: /mcp_hub
+    schedule:
+      interval: daily
+  # Workflow actions.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

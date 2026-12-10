@@ -1,12 +1,22 @@
-# mcp-hub, pinned by digest (https://github.com/ni-c/mcp-hub)
+# mcp-hub, pinned by digest (https://github.com/ni-c/mcp-hub). Dependabot keeps
+# the tag and digest current; the App version in config.yaml follows the tag.
 FROM ghcr.io/ni-c/mcp-hub:0.13.4@sha256:99d5567db3ccc463611fa5c935c7188ffdb16477f801a0cc50e7803841e0c5c0
 
 # Root for the install and for the entrypoint, which fixes ownership of the
 # Supervisor-mounted /data and /config and then drops to `node` (uid 1000).
 USER root
 
-# MCP servers are installed at build time, pinned; never fetched at runtime.
-RUN npm install -g @ni-c/imap-mcp@0.9.0 && npm cache clean --force
+# MCP servers, installed at build time from servers/package-lock.json: every
+# package, transitive ones included, at the exact version and integrity hash
+# in the lockfile. No install scripts run. Owned by root, so the hub and its
+# children (uid 1000) can't modify server code at runtime.
+WORKDIR /opt/mcp-servers
+COPY servers/package.json servers/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+    && npm cache clean --force \
+    && ln -s /opt/mcp-servers/node_modules/.bin/imap-mcp /usr/local/bin/imap-mcp \
+    && ln -s /opt/mcp-servers/node_modules/.bin/smtp-mcp /usr/local/bin/smtp-mcp
+WORKDIR /app
 
 COPY rootfs/ /
 COPY mcp.json.example /opt/ha/mcp.json.example

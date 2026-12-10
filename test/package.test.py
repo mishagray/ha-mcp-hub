@@ -8,7 +8,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "mcp_hub"
-DIGEST = "sha256:99d5567db3ccc463611fa5c935c7188ffdb16477f801a0cc50e7803841e0c5c0"
+SERVERS = APP / "servers"
+FROM_RE = re.compile(r"^FROM ghcr\.io/ni-c/mcp-hub:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$", re.M)
 
 
 class PackageTest(unittest.TestCase):
@@ -50,10 +51,34 @@ class PackageTest(unittest.TestCase):
         self.assertTrue(refs)
         self.assertLessEqual(refs, names)
 
-    def test_dockerfile_pins(self):
+    def test_dockerfile_pins_base_image_by_digest(self):
+        self.assertRegex((APP / "Dockerfile").read_text(), FROM_RE)
+
+    def test_dockerfile_installs_servers_from_lockfile(self):
         d = (APP / "Dockerfile").read_text()
-        self.assertIn(DIGEST, d)
-        self.assertIn("@ni-c/imap-mcp@0.9.0", d)
+        self.assertIn("npm ci", d)
+        self.assertIn("--ignore-scripts", d)
+        self.assertNotIn("npm install -g", d)
+
+    def test_servers_pinned_exactly_and_locked(self):
+        pkg = json.loads((SERVERS / "package.json").read_text())
+        deps = pkg["dependencies"]
+        self.assertEqual(set(deps), {"@ni-c/imap-mcp", "@ni-c/smtp-mcp"})
+        for name, ver in deps.items():
+            self.assertRegex(ver, r"^\d+\.\d+\.\d+$", name)
+        lock = json.loads((SERVERS / "package-lock.json").read_text())
+        self.assertEqual(lock["lockfileVersion"], 3)
+        for name, ver in deps.items():
+            self.assertEqual(lock["packages"]["node_modules/" + name]["version"], ver)
+
+    def test_app_version_tracks_hub_version(self):
+        hub = FROM_RE.search((APP / "Dockerfile").read_text()).group(1)
+        self.assertRegex(str(self.config["version"]), r"^" + re.escape(hub) + r"-\d+$")
+
+    def test_dependabot_watches_servers_and_base_image(self):
+        cfg = yaml.safe_load((ROOT / ".github" / "dependabot.yml").read_text())
+        got = {(u["package-ecosystem"], u["directory"]) for u in cfg["updates"]}
+        self.assertLessEqual({("npm", "/mcp_hub/servers"), ("docker", "/mcp_hub")}, got)
 
     def test_repository_url(self):
         r = yaml.safe_load((ROOT / "repository.yaml").read_text())
