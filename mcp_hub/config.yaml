@@ -1,5 +1,5 @@
 name: MCP Hub
-version: "0.13.4-2"
+version: "0.13.4-3"
 slug: mcp_hub
 description: mcp-hub with imap-mcp — expose stdio MCP servers over HTTPS with OAuth
 url: https://github.com/mishagray/ha-mcp-hub
