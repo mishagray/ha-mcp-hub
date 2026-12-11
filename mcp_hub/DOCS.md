@@ -6,7 +6,12 @@ processes (Claude on the web and phone, ChatGPT connectors) can use them.
 
 The image includes [imap-mcp](https://imap-mcp.ni-c.de) (read mail) and
 [smtp-mcp](https://smtp-mcp.ni-c.de) (send mail, off unless you enable it) and
-[caldav-mcp](https://caldav-mcp.ni-c.de) (CalDAV calendars, e.g. iCloud). Exact
+[caldav-mcp](https://caldav-mcp.ni-c.de) (CalDAV calendars) and
+[carddav-mcp](https://carddav-mcp.ni-c.de) (CardDAV address books).
+
+iCloud calendars and contacts redirect to a per-account host
+(`pNN-caldav.icloud.com` / `pNN-contacts.icloud.com`), and neither server follows
+redirects. Use that host as the URL; the error message names it. Exact
 versions are in [`servers/package.json`](https://github.com/mishagray/ha-mcp-hub/blob/main/mcp_hub/servers/package.json).
 The starter config defines two mailboxes: `imap-icloud` and `imap-gmail`.
 

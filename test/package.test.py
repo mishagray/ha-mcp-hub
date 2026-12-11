@@ -63,7 +63,7 @@ class PackageTest(unittest.TestCase):
     def test_servers_pinned_exactly_and_locked(self):
         pkg = json.loads((SERVERS / "package.json").read_text())
         deps = pkg["dependencies"]
-        self.assertEqual(set(deps), {"@ni-c/imap-mcp", "@ni-c/smtp-mcp", "@ni-c/caldav-mcp"})
+        self.assertEqual(set(deps), {"@ni-c/imap-mcp", "@ni-c/smtp-mcp", "@ni-c/caldav-mcp", "@ni-c/carddav-mcp"})
         for name, ver in deps.items():
             self.assertRegex(ver, r"^\d+\.\d+\.\d+$", name)
         lock = json.loads((SERVERS / "package-lock.json").read_text())
@@ -73,7 +73,7 @@ class PackageTest(unittest.TestCase):
 
     def test_every_server_binary_is_linked(self):
         d = (APP / "Dockerfile").read_text()
-        for b in ("imap-mcp", "smtp-mcp", "caldav-mcp"):
+        for b in ("imap-mcp", "smtp-mcp", "caldav-mcp", "carddav-mcp"):
             self.assertIn(f"node_modules/.bin/{b} /usr/local/bin/{b}", d)
 
     def test_app_version_tracks_hub_version(self):

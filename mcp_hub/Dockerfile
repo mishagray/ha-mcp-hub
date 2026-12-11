@@ -16,7 +16,8 @@ RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
     && npm cache clean --force \
     && ln -s /opt/mcp-servers/node_modules/.bin/imap-mcp /usr/local/bin/imap-mcp \
     && ln -s /opt/mcp-servers/node_modules/.bin/smtp-mcp /usr/local/bin/smtp-mcp \
-    && ln -s /opt/mcp-servers/node_modules/.bin/caldav-mcp /usr/local/bin/caldav-mcp
+    && ln -s /opt/mcp-servers/node_modules/.bin/caldav-mcp /usr/local/bin/caldav-mcp \
+    && ln -s /opt/mcp-servers/node_modules/.bin/carddav-mcp /usr/local/bin/carddav-mcp
 WORKDIR /app
 
 COPY rootfs/ /

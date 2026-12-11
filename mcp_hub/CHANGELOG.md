@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.4-4
+
+- Add carddav-mcp 0.2.0.
+
 ## 0.13.4-3
 
 - Add caldav-mcp 0.2.2.
