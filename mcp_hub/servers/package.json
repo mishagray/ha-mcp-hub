@@ -3,6 +3,7 @@
   "private": true,
   "description": "MCP servers baked into the MCP Hub App image. Exact versions; updated by Dependabot.",
   "dependencies": {
+    "@ni-c/caldav-mcp": "0.2.2",
     "@ni-c/imap-mcp": "0.9.0",
     "@ni-c/smtp-mcp": "0.3.0"
   }

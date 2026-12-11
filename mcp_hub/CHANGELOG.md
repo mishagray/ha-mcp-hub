@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.4-3
+
+- Add caldav-mcp 0.2.2.
+
 ## 0.13.4-2
 
 - Add smtp-mcp 0.3.0. MCP servers are now installed from a lockfile (servers/package-lock.json); Dependabot keeps them and the mcp-hub image up to date.

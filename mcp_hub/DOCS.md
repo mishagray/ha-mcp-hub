@@ -5,7 +5,8 @@ stdio MCP servers over HTTPS with OAuth sign-in, so clients that can't start loc
 processes (Claude on the web and phone, ChatGPT connectors) can use them.
 
 The image includes [imap-mcp](https://imap-mcp.ni-c.de) (read mail) and
-[smtp-mcp](https://smtp-mcp.ni-c.de) (send mail, off unless you enable it). Exact
+[smtp-mcp](https://smtp-mcp.ni-c.de) (send mail, off unless you enable it) and
+[caldav-mcp](https://caldav-mcp.ni-c.de) (CalDAV calendars, e.g. iCloud). Exact
 versions are in [`servers/package.json`](https://github.com/mishagray/ha-mcp-hub/blob/main/mcp_hub/servers/package.json).
 The starter config defines two mailboxes: `imap-icloud` and `imap-gmail`.
 

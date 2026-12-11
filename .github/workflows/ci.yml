@@ -27,3 +27,4 @@ jobs:
           npm ci --omit=dev --ignore-scripts --no-audit --no-fund
           test -x node_modules/.bin/imap-mcp
           test -x node_modules/.bin/smtp-mcp
+          test -x node_modules/.bin/caldav-mcp
