@@ -7,7 +7,9 @@ processes (Claude on the web and phone, ChatGPT connectors) can use them.
 The image includes [imap-mcp](https://imap-mcp.ni-c.de) (read mail) and
 [smtp-mcp](https://smtp-mcp.ni-c.de) (send mail, off unless you enable it) and
 [caldav-mcp](https://caldav-mcp.ni-c.de) (CalDAV calendars) and
-[carddav-mcp](https://carddav-mcp.ni-c.de) (CardDAV address books).
+[carddav-mcp](https://carddav-mcp.ni-c.de) (CardDAV address books), plus
+`sendblue-mcp`, a small server in this repo that sends text messages through
+[Sendblue](https://sendblue.com) to an allowlist of numbers.
 
 iCloud calendars and contacts redirect to a per-account host
 (`pNN-caldav.icloud.com` / `pNN-contacts.icloud.com`), and neither server follows
@@ -56,6 +58,30 @@ Both mailboxes start read-only, with imap-mcp's `essential` tool set and
 `"IMAP_READ_ONLY": "false"` in that server's `env` in `mcp.json`. Saving drafts also
 needs `save_draft` added to `IMAP_ALLOW_TOOLS`. imap-mcp never
 sends mail.
+
+### Text messages (Sendblue)
+
+`sendblue-mcp` has two tools: `list_allowed_numbers` and `send_text`. It sends
+plain text only, with no media, callbacks or group messages, and only to numbers
+on `SENDBLUE_ALLOWED_NUMBERS`. There is no wildcard and the model can't add
+numbers. It sends at most `SENDBLUE_MAX_PER_HOUR` texts an hour (default 20).
+Add your Sendblue API key and secret as `SENDBLUE_API_KEY_ID` and
+`SENDBLUE_API_SECRET_KEY` under **Secrets** on the Configuration tab, then:
+
+```json
+"sendblue": {
+  "command": "sendblue-mcp",
+  "env": {
+    "SENDBLUE_API_KEY_ID": "${SENDBLUE_API_KEY_ID}",
+    "SENDBLUE_API_SECRET_KEY": "${SENDBLUE_API_SECRET_KEY}",
+    "SENDBLUE_ALLOWED_NUMBERS": "+14155550123",
+    "SENDBLUE_FROM_NUMBER": "+14155550100"
+  }
+}
+```
+
+`SENDBLUE_FROM_NUMBER` is your Sendblue line, and is optional. It's worth
+setting if your account has more than one line.
 
 ## Reaching it from the internet
 

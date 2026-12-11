@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.4-5
+
+- Add sendblue-mcp 0.1.0 (this repo): send plain-text messages through Sendblue to an allowlist of numbers, with an hourly cap.
+
 ## 0.13.4-4
 
 - Add carddav-mcp 0.2.0.

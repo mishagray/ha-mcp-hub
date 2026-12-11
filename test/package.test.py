@@ -63,7 +63,8 @@ class PackageTest(unittest.TestCase):
     def test_servers_pinned_exactly_and_locked(self):
         pkg = json.loads((SERVERS / "package.json").read_text())
         deps = pkg["dependencies"]
-        self.assertEqual(set(deps), {"@ni-c/imap-mcp", "@ni-c/smtp-mcp", "@ni-c/caldav-mcp", "@ni-c/carddav-mcp"})
+        self.assertEqual(set(deps), {"@ni-c/imap-mcp", "@ni-c/smtp-mcp", "@ni-c/caldav-mcp", "@ni-c/carddav-mcp",
+                                     "@modelcontextprotocol/server", "zod"})
         for name, ver in deps.items():
             self.assertRegex(ver, r"^\d+\.\d+\.\d+$", name)
         lock = json.loads((SERVERS / "package-lock.json").read_text())
@@ -75,6 +76,12 @@ class PackageTest(unittest.TestCase):
         d = (APP / "Dockerfile").read_text()
         for b in ("imap-mcp", "smtp-mcp", "caldav-mcp", "carddav-mcp"):
             self.assertIn(f"node_modules/.bin/{b} /usr/local/bin/{b}", d)
+
+    def test_sendblue_server_is_baked_in(self):
+        d = (APP / "Dockerfile").read_text()
+        self.assertIn("COPY servers/sendblue-mcp/ ./sendblue-mcp/", d)
+        self.assertIn("/opt/mcp-servers/sendblue-mcp/server.mjs /usr/local/bin/sendblue-mcp", d)
+        self.assertTrue((SERVERS / "sendblue-mcp" / "server.mjs").read_text().startswith("#!/usr/bin/env node"))
 
     def test_app_version_tracks_hub_version(self):
         hub = FROM_RE.search((APP / "Dockerfile").read_text()).group(1)
