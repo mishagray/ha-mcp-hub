@@ -5,14 +5,14 @@
 // Environment (set in the hub's mcp.json, secrets as ${NAME}):
 //   SENDBLUE_API_KEY_ID, SENDBLUE_API_SECRET_KEY  required
 //   SENDBLUE_ALLOWED_NUMBERS  required, comma-separated E.164 numbers
-//   SENDBLUE_FROM_NUMBER      optional, your Sendblue line
+//   SENDBLUE_FROM_NUMBER      required, your Sendblue line (Sendblue rejects sends without it)
 //   SENDBLUE_MAX_PER_HOUR     optional, default 20
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 import { loadConfig, createRateLimiter, sendText, MAX_MESSAGE_CHARS } from './lib.mjs';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const config = loadConfig();
 const limiter = createRateLimiter(config.maxPerHour, 3600_000);
 const allowedList = () => [...config.allowed].sort();

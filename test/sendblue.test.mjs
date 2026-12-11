@@ -37,7 +37,7 @@ test('parseAllowlist has no wildcard', () => {
 
 test('loadConfig reads env and lists what is missing', () => {
   const c = loadConfig({});
-  assert.deepEqual(c.missing, ['SENDBLUE_API_KEY_ID', 'SENDBLUE_API_SECRET_KEY', 'SENDBLUE_ALLOWED_NUMBERS']);
+  assert.deepEqual(c.missing, ['SENDBLUE_API_KEY_ID', 'SENDBLUE_API_SECRET_KEY', 'SENDBLUE_ALLOWED_NUMBERS', 'SENDBLUE_FROM_NUMBER']);
   assert.equal(c.maxPerHour, 20);
   const ok = loadConfig({
     SENDBLUE_API_KEY_ID: 'k', SENDBLUE_API_SECRET_KEY: 's',
@@ -47,6 +47,20 @@ test('loadConfig reads env and lists what is missing', () => {
   assert.deepEqual(ok.missing, []);
   assert.equal(ok.fromNumber, '+14155550100');
   assert.equal(ok.maxPerHour, 5);
+});
+
+test('loadConfig treats an unparseable SENDBLUE_FROM_NUMBER as missing', () => {
+  const c = loadConfig({ SENDBLUE_API_KEY_ID: 'k', SENDBLUE_API_SECRET_KEY: 's', SENDBLUE_ALLOWED_NUMBERS: '+14155550123', SENDBLUE_FROM_NUMBER: 'my line' });
+  assert.deepEqual(c.missing, ['SENDBLUE_FROM_NUMBER']);
+});
+
+test('sendText refuses without a from number instead of letting Sendblue hang', async () => {
+  const f = fakeFetch();
+  const cfg = loadConfig({ SENDBLUE_API_KEY_ID: 'k', SENDBLUE_API_SECRET_KEY: 's', SENDBLUE_ALLOWED_NUMBERS: '+14155550123' });
+  const r = await sendText({ config: cfg, to: '+14155550123', message: 'hi', fetchImpl: f, limiter: createRateLimiter(5, 1000) });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /SENDBLUE_FROM_NUMBER/);
+  assert.equal(f.calls.length, 0);
 });
 
 test('loadConfig ignores a nonsensical hourly cap', () => {

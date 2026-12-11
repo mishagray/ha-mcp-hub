@@ -80,8 +80,8 @@ Add your Sendblue API key and secret as `SENDBLUE_API_KEY_ID` and
 }
 ```
 
-`SENDBLUE_FROM_NUMBER` is your Sendblue line, and is optional. It's worth
-setting if your account has more than one line.
+`SENDBLUE_FROM_NUMBER` is required. It is your Sendblue line, shown in the Sendblue
+dashboard or by `sendblue lines`. Sendblue doesn't answer a send without it.
 
 ## Reaching it from the internet
 

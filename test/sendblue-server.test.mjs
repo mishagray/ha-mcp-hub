@@ -40,7 +40,7 @@ test('sendblue-mcp serves exactly two tools and refuses a number off the allowli
     env: {
       PATH: process.env.PATH,
       SENDBLUE_API_KEY_ID: 'test-key', SENDBLUE_API_SECRET_KEY: 'test-secret',
-      SENDBLUE_ALLOWED_NUMBERS: '+14155550123',
+      SENDBLUE_ALLOWED_NUMBERS: '+14155550123', SENDBLUE_FROM_NUMBER: '+14155550100',
     },
     stdio: ['pipe', 'pipe', 'pipe'],
   });

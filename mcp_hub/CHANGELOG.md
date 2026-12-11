@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.4-6
+
+- sendblue-mcp 0.1.1: `SENDBLUE_FROM_NUMBER` is now required. Sendblue requires it, and a send without it timed out instead of failing.
+
 ## 0.13.4-5
 
 - Add sendblue-mcp 0.1.0 (this repo): send plain-text messages through Sendblue to an allowlist of numbers, with an hourly cap.

@@ -37,6 +37,9 @@ export function parseAllowlist(raw) {
 export function loadConfig(env = process.env) {
   const missing = ['SENDBLUE_API_KEY_ID', 'SENDBLUE_API_SECRET_KEY', 'SENDBLUE_ALLOWED_NUMBERS']
     .filter((k) => !env[k] || !String(env[k]).trim());
+  // Sendblue requires from_number; a request without it is never answered.
+  const fromNumber = env.SENDBLUE_FROM_NUMBER ? normalizeNumber(env.SENDBLUE_FROM_NUMBER) : null;
+  if (!fromNumber) missing.push('SENDBLUE_FROM_NUMBER');
   const allow = parseAllowlist(env.SENDBLUE_ALLOWED_NUMBERS);
   const cap = Number.parseInt(env.SENDBLUE_MAX_PER_HOUR ?? '', 10);
   return {
@@ -44,7 +47,7 @@ export function loadConfig(env = process.env) {
     apiSecret: env.SENDBLUE_API_SECRET_KEY ?? '',
     allowed: allow.numbers,
     invalidAllowed: allow.invalid,
-    fromNumber: env.SENDBLUE_FROM_NUMBER ? normalizeNumber(env.SENDBLUE_FROM_NUMBER) : null,
+    fromNumber,
     maxPerHour: Number.isInteger(cap) && cap > 0 ? cap : DEFAULT_MAX_PER_HOUR,
     missing,
   };
@@ -77,8 +80,7 @@ export async function sendText({ config, to, message, fetchImpl = fetch, limiter
     return { ok: false, error: `The hourly limit of ${config.maxPerHour} texts is used up. Try again later.` };
   }
 
-  const body = { number, content };
-  if (config.fromNumber) body.from_number = config.fromNumber;
+  const body = { number, content, from_number: config.fromNumber };
   let res;
   try {
     res = await fetchImpl(`${API_BASE}/api/send-message`, {
