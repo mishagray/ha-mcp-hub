@@ -19,11 +19,13 @@ RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
     && ln -s /opt/mcp-servers/node_modules/.bin/caldav-mcp /usr/local/bin/caldav-mcp \
     && ln -s /opt/mcp-servers/node_modules/.bin/carddav-mcp /usr/local/bin/carddav-mcp
 
-# sendblue-mcp lives in this repo (servers/sendblue-mcp). It resolves the MCP
-# SDK and zod from the node_modules installed above.
+# sendblue-mcp and parcel-mcp live in this repo (servers/). They resolve the
+# MCP SDK and zod from the node_modules installed above.
 COPY servers/sendblue-mcp/ ./sendblue-mcp/
-RUN chmod 0755 /opt/mcp-servers/sendblue-mcp/server.mjs \
-    && ln -s /opt/mcp-servers/sendblue-mcp/server.mjs /usr/local/bin/sendblue-mcp
+COPY servers/parcel-mcp/ ./parcel-mcp/
+RUN chmod 0755 /opt/mcp-servers/sendblue-mcp/server.mjs /opt/mcp-servers/parcel-mcp/server.mjs \
+    && ln -s /opt/mcp-servers/sendblue-mcp/server.mjs /usr/local/bin/sendblue-mcp \
+    && ln -s /opt/mcp-servers/parcel-mcp/server.mjs /usr/local/bin/parcel-mcp
 WORKDIR /app
 
 COPY rootfs/ /

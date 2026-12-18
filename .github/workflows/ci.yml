@@ -31,3 +31,5 @@ jobs:
           test -x node_modules/.bin/carddav-mcp
       - name: sendblue-mcp speaks MCP against the installed SDK
         run: node --test test/sendblue-server.test.mjs
+      - name: parcel-mcp speaks MCP against the installed SDK
+        run: node --test test/parcel-server.test.mjs

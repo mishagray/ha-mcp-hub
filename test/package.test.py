@@ -83,6 +83,15 @@ class PackageTest(unittest.TestCase):
         self.assertIn("/opt/mcp-servers/sendblue-mcp/server.mjs /usr/local/bin/sendblue-mcp", d)
         self.assertTrue((SERVERS / "sendblue-mcp" / "server.mjs").read_text().startswith("#!/usr/bin/env node"))
 
+    def test_parcel_server_is_baked_in(self):
+        d = (APP / "Dockerfile").read_text()
+        self.assertIn("COPY servers/parcel-mcp/ ./parcel-mcp/", d)
+        self.assertIn("/opt/mcp-servers/parcel-mcp/server.mjs /usr/local/bin/parcel-mcp", d)
+        self.assertTrue((SERVERS / "parcel-mcp" / "server.mjs").read_text().startswith("#!/usr/bin/env node"))
+
+    def test_ci_runs_the_parcel_server_test(self):
+        self.assertIn("node --test test/parcel-server.test.mjs", (ROOT / ".github" / "workflows" / "ci.yml").read_text())
+
     def test_app_version_tracks_hub_version(self):
         hub = FROM_RE.search((APP / "Dockerfile").read_text()).group(1)
         self.assertRegex(str(self.config["version"]), r"^" + re.escape(hub) + r"-\d+$")

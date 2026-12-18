@@ -7,9 +7,10 @@ processes (Claude on the web and phone, ChatGPT connectors) can use them.
 The image includes [imap-mcp](https://imap-mcp.ni-c.de) (read mail) and
 [smtp-mcp](https://smtp-mcp.ni-c.de) (send mail, off unless you enable it) and
 [caldav-mcp](https://caldav-mcp.ni-c.de) (CalDAV calendars) and
-[carddav-mcp](https://carddav-mcp.ni-c.de) (CardDAV address books), plus
-`sendblue-mcp`, a small server in this repo that sends text messages through
-[Sendblue](https://sendblue.com) to an allowlist of numbers.
+[carddav-mcp](https://carddav-mcp.ni-c.de) (CardDAV address books), plus two
+small servers in this repo: `sendblue-mcp`, which sends text messages through
+[Sendblue](https://sendblue.com) to an allowlist of numbers, and `parcel-mcp`,
+which lists and adds deliveries in the [Parcel](https://parcelapp.net) app.
 
 iCloud calendars and contacts redirect to a per-account host
 (`pNN-caldav.icloud.com` / `pNN-contacts.icloud.com`), and neither server follows
@@ -82,6 +83,28 @@ Add your Sendblue API key and secret as `SENDBLUE_API_KEY_ID` and
 
 `SENDBLUE_FROM_NUMBER` is required. It is your Sendblue line, shown in the Sendblue
 dashboard or by `sendblue lines`. Sendblue doesn't answer a send without it.
+
+### Deliveries (Parcel)
+
+`parcel-mcp` has three tools: `list_deliveries`, `add_delivery` and
+`search_carriers`. It needs Parcel premium and an API key from
+web.parcelapp.net; add it as `PARCEL_API_KEY` under **Secrets** on the
+Configuration tab, then:
+
+```json
+"parcel": {
+  "command": "parcel-mcp",
+  "env": { "PARCEL_API_KEY": "${PARCEL_API_KEY}" }
+}
+```
+
+Parcel allows 20 listings an hour and 20 additions a day, failed ones included,
+and sends no counter, so the server counts its own use and refuses before
+Parcel would. Listings are cached for 3 minutes. `add_delivery` checks the
+carrier code, and any postcode or email the carrier needs, before it spends a
+request. `search_carriers` uses Parcel's public carrier list and works without
+a key. To require an unlock before adding, put `add_delivery` in the server's
+`unlock` tools.
 
 ## Reaching it from the internet
 
