@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.4-8
+
+- build(deps): Bump @modelcontextprotocol/server from 2.5.0 to 2.6.0 in /mcp_hub/servers
+
 ## 0.13.4-7
 
 - Add parcel-mcp 0.1.0 (this repo): list deliveries, add a tracking number and search carriers in the Parcel app, through Parcel's API (premium). Checks the carrier and required postcode or email before adding, caches listings for 3 minutes, and counts Parcel's limits locally.
